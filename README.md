@@ -1,7 +1,7 @@
 # SwissVAMyKnife.jl
 [![CI](https://github.com/EPFL-LAPD/SwissVAMyKnife.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/EPFL-LAPD/SwissVAMyKnife.jl/actions/workflows/CI.yml) [![codecov](https://codecov.io/gh/EPFL-LAPD/SwissVAMyKnife.jl/graph/badge.svg?token=JZYHT3P3B7)](https://codecov.io/gh/EPFL-LAPD/SwissVAMyKnife.jl) [![Documentation for stable version](https://img.shields.io/badge/docs-stable-blue.svg)](https://epfl-lapd.github.io/SwissVAMyKnife.jl/stable) [![Documentation for development version](https://img.shields.io/badge/docs-main-blue.svg)](https://epfl-lapd.github.io/SwissVAMyKnife.jl/dev)
 
-Fast calculation of the patterns for [Tomographic Volumetric Additive Manufacturing](https://www.youtube.com/watch?v=ONBHkzimRbg) (TVAM): 
+Experimental, fast calculation of the patterns for [Tomographic Volumetric Additive Manufacturing](https://www.youtube.com/watch?v=ONBHkzimRbg) (TVAM): 
 a projector illuminates a rotating vial with resin, and only the object receives enough light to polymerize.
 
 <img src="docs/src/assets/benchy.png" alt="Pattern, dose and histogram of a 3D Benchy" width="900"/>
