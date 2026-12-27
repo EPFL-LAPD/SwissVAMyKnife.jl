@@ -1,0 +1,12 @@
+[deps]
+CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+NPZ = "15e1cf62-19b3-5cfa-8e77-841668bca605"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+RadonKA = "86de8297-835b-47df-b249-c04e8db91db5"
+SwissVAMyKnife = "fafdf525-54c7-48ec-ae29-528bd4cccfab"
+
+[sources]
+RadonKA = {rev = "main", url = "https://github.com/roflmaostc/RadonKA.jl"}
+SwissVAMyKnife = {path = ".."}
