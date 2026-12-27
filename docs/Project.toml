@@ -1,3 +1,11 @@
 [deps]
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
 SwissVAMyKnife = "fafdf525-54c7-48ec-ae29-528bd4cccfab"
+
+[sources]
+SwissVAMyKnife = {path = ".."}
+
+[compat]
+Documenter = "1"
+Plots = "1"

@@ -15,25 +15,26 @@ The process is illustrated in the figure below.
 ```
 
 ### Central Question
-The central question in TVAM what are the light pattern such that the desired 3D object is created in the resin?
-In other words, void regions should receive less light than polymerized threshold. 
-And object regions should receive more light than the polymerized threshold.
+The central question in TVAM is: what are the light patterns such that the desired 3D object is created in the resin?
+In other words, void regions should receive less light than the polymerization threshold, and object regions more.
 
 Mathematically, we seek to find a set of light patterns $P$ such that the light intensity $I$ in the resin satisfies the following constraints:
 
 $$\mathcal{L} = \underbrace{\sum_{v \,\in\,\text{object}} |\text{ReLu}(T_U - I_v)|^K}_\text{force object polymerization}+\underbrace{\sum_{v\,\notin\,\text{object}} |\text{ReLu}(I_v - T_L) |^K}_{\text{keep empty space unpolymerized}}+$$
 $$+\underbrace{\sum_{v \,\in\,\text{object}} |\text{ReLu}(I_v - 1)|^K}_{\text{avoid overpolymerization}} +\underbrace{\sum_{p \,\in\,\text{patterns}} |P_p|^4}_{\text{avoid sparse patterns}}$$
 
-The propagation operator $\mathcal{P}$ can be either a simple ray tracing or a more complex wave propagation model.
+The propagation operator $\mathcal{P}$ describes how the light of the patterns is distributed in the resin. Normally it is ray tracing, see [Light in the vial](physics.md). For very small prints it is [wave optics](wave_optics.md).
 
-$$I_v = \mathcal{P} P$$
+$$I = \mathcal{P} P$$
 
+The last term is optional (`weight_sparsity`), see [`ThresholdLoss`](@ref) for all parameters.
 
 ### Optimization
-The optimization problem is to find the light patterns $P$ that minimize the loss $\mathcal{L}$.
-This is a challenging optimization problem, because the light patterns $P$ are high-dimensional and the loss $\mathcal{L}$ is non-convex and non-smooth.
-The optimization problem is typically solved using (projected) gradient-based optimization algorithms.
+The light patterns $P$ which minimize the loss $\mathcal{L}$ are found with a gradient-based optimizer.
 In each step we set the patterns to non-negative values since light intensity cannot be negative.
-We use the `L-BFGS` algorithm, which is a quasi-Newton method that is well-suited for non-smooth optimization problems.
-Usually CUDA is used to accelerate the forward and backward propagation of the light patterns.
+We use `L-BFGS`, a quasi-Newton method which approximates the curvature with the previous steps and which works well for a large number of pixels.
 
+Each step requires three ray tracings:
+1. the dose of the current patterns
+2. the gradient of the loss with respect to the patterns, by the adjoint operation: all rays are traced backwards through the gradient of the dose
+3. the change of the dose along the new direction. Since the propagation is linear, the loss for any step size is known without further ray tracing.

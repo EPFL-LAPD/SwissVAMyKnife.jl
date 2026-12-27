@@ -1,0 +1,8 @@
+[
+    {"name": "small", "resolution": 100, "n_patterns": 100, "vial": "cylindrical"},
+    {"name": "small", "resolution": 100, "n_patterns": 100, "vial": "index_matched"},
+    {"name": "medium", "resolution": 200, "n_patterns": 200, "vial": "cylindrical"},
+    {"name": "medium", "resolution": 200, "n_patterns": 200, "vial": "index_matched"},
+    {"name": "large", "resolution": 300, "n_patterns": 360, "vial": "cylindrical"},
+    {"name": "large", "resolution": 300, "n_patterns": 360, "vial": "index_matched"}
+]

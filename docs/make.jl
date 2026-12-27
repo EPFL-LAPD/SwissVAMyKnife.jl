@@ -1,20 +1,25 @@
-using SwissVAMyKnife, Documenter 
+using SwissVAMyKnife, Documenter
+
+# plots without a display
+ENV["GKSwstype"] = "100"
 
 DocMeta.setdocmeta!(SwissVAMyKnife, :DocTestSetup, :(using SwissVAMyKnife); recursive=true)
-makedocs(modules = [SwissVAMyKnife], 
-         sitename = "SwissVAMyKnife.jl", 
+makedocs(modules = [SwissVAMyKnife],
+         sitename = "SwissVAMyKnife.jl",
+         format = Documenter.HTML(edit_link="main"),
          pages = Any[
-            "SwissVAMyKnife.jl" => "index.md",
-            "Background" => "background.md",
-            "Ray Optical TVAM" => [
-                "Simple Ray Optical TVAM" =>  "ray_TVAM.md",
-                "Analytic Derivation of Vial Refraction" =>  "ray_derivation.md",
+            "Home" => "index.md",
+            "Quick start" => "quickstart.md",
+            "Config files" => "config.md",
+            "Background" => [
+                "Tomographic printing" => "background.md",
+                "Light in the vial" => "physics.md",
+                "Real world application" => "real_world_application.md",
             ],
-            #"Simple Wave Optical TVAM " =>  "wave_TVAM.md",
-            "Real World Application" => "real_world_application.md",
-            "Function Docstrings" => "function_docstrings.md",
+            "Wave optics" => "wave_optics.md",
+            "Comparison with Dr.TVAM" => "comparison.md",
+            "Functions" => "functions.md",
          ],
-         warnonly=true,
         )
 
 deploydocs(repo = "github.com/EPFL-LAPD/SwissVAMyKnife.jl.git", devbranch="main")
