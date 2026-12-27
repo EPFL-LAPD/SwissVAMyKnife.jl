@@ -22,6 +22,9 @@ function small_config(; vial=CYLINDER, projector=(;), sensor=(;), kwargs...)
     return PrintConfig(; vial, projector, sensor, target=ring(sensor), kwargs...)
 end
 
+# results of the version 0.2.3, see `version_0.2/create.jl`
+version_0_2(name, size) = reshape(collect(reinterpret(Float32, read(joinpath(@__DIR__, "version_0.2", name * ".bin")))), size)
+
 random_patterns(config) = rand(Xoshiro(0), Float32, config.projector.resx, config.projector.n_patterns, config.projector.resy)
 
 @testset "SwissVAMyKnife" begin
@@ -170,6 +173,82 @@ random_patterns(config) = rand(Xoshiro(0), Float32, config.projector.resx, confi
         @test_throws ArgumentError optimize(empty_target)
     end
 
+    @testset "OSMO" begin
+        N = 32
+        radius = [hypot(x - 16.5, y - 16.5) for x in 1:N, y in 1:N, z in 1:1]
+        target = 2 .< radius .< 9
+        config = PrintConfig(; vial=IndexMatchedVial(r=40, medium=Medium(1.5, 1e-4, 0)), projector=CollimatedProjector(n_patterns=40, resx=31, resy=1, pixel_size=1), 
+                               sensor=Sensor(N, N, 1, N, N, 1), target, loss=ThresholdLoss(tl=0.7, tu=0.8), optimizer=OSMO(), n_steps=10)
+        result = optimize(config; verbose=false)
+        @test maximum(result.dose) ≈ 1
+        @test result.dose ≈ simulate(config, result.patterns)
+        # the same quality as version 0.2, but the center of the rotation was shifted by half a voxel
+        old = version_0_2("osmo_dose", (N, N, 1))
+        old_target = [2 < hypot(x - 17, y - 17) < 9 for x in 1:N, y in 1:N, z in 1:1]
+        gap(dose, target) = minimum(dose[target]) - maximum(dose[.!target])
+        @test gap(result.dose, target) ≈ gap(old, old_target) atol=0.02
+        @test last(result.loss) < 0.1 * first(result.loss)
+        config = PrintConfig((f === :loss ? L2Loss() : getfield(config, f) for f in fieldnames(PrintConfig))...)
+        @test_throws ArgumentError optimize(config; verbose=false)
+    end
+
+    @testset "Wave optics" begin
+        wave_config(sensor; angles=range(0, π, 13)[1:12], kwargs...) = WavePrintConfig(; sensor, wavelength=405e-6 / 1.5, angles, target=trues(size(sensor)), kwargs...)
+        @testset "Comparison with version 0.2" begin
+            # version 0.2 of the paper: patterns (height, lateral, angle), volumes (height, y, x)
+            N = 25
+            to_patterns(x) = reverse(permutedims(x, (2, 3, 1)); dims=3)
+            to_volume(x) = permutedims(x, (3, 2, 1))
+            config = wave_config(Sensor(30e-3, 30e-3, 30e-3, N, N, N); angles=range(0, π, 8)[1:7], depth=30e-3)
+            patterns = to_patterns(version_0_2("wave_patterns", (N, N, 7)))
+            system = WaveSystem(config)
+            @test relative_error(simulate(system, patterns), to_volume(version_0_2("wave_dose", (N, N, N)))) < 5e-6
+            gradient = SwissVAMyKnife.pattern_gradient!(similar(patterns), system, patterns, to_volume(version_0_2("wave_volume", (N, N, N))))
+            @test relative_error(gradient, to_patterns(version_0_2("wave_gradient", (N, N, 7)))) < 5e-6
+        end
+
+        @testset "Gaussian beam" begin
+            λ, w₀, L, N = 405e-6 / 1.5, 1.5e-3, 40e-3, 81
+            config = wave_config(Sensor(L, L, L / 2, N, N, 41); angles=[0.0])
+            x, z = (range(-L / 2, L / 2, 2n+1)[2:2:end] .* f for (n, f) in ((N, 1), (41, 0.5)))
+            pattern = [exp(-(y^2 + z^2) / w₀^2) for y in x, _ in 1:1, z in z]
+            w(x) = w₀ * sqrt(1 + (x * λ / (π * w₀^2))^2)
+            dose = [(w₀ / w(x))^2 * exp(-2 * (y^2 + z^2) / w(x)^2) for x in x, y in x, z in z]
+            @test w(L / 2) > 1.2 * w₀
+            # not exact because of the paraxial approximation
+            @test relative_error(simulate(config, Float32.(pattern)), dose) < 0.01
+        end
+
+        @testset "Gradient, size $(size(sensor))" for sensor in (Sensor(20e-3, 20e-3, 12e-3, 24, 24, 15), Sensor(20e-3, 20e-3, 8e-3, 25, 25, 8))
+            config = wave_config(sensor)
+            system = WaveSystem(config)
+            patterns, direction = (rand(Xoshiro(i), Float32, sensor.resx, 12, sensor.resz) for i in 1:2)
+            volume = randn(Xoshiro(3), Float32, size(sensor))
+            loss(patterns) = dot(Float64.(volume), simulate(system, patterns))
+            gradient = SwissVAMyKnife.pattern_gradient!(similar(patterns), system, patterns, volume)
+            # the dose is quadratic, so this is exact
+            @test dot(gradient, direction) ≈ (loss(patterns .+ 0.5f0 .* direction) - loss(patterns .- 0.5f0 .* direction)) rtol=1e-3
+            # less memory
+            small_system = WaveSystem(config; max_memory=1)
+            @test size(small_system.fields, 3) == 1
+            @test simulate(small_system, patterns) ≈ simulate(system, patterns)
+            @test SwissVAMyKnife.pattern_gradient!(similar(patterns), small_system, patterns, volume) ≈ gradient
+        end
+
+        @testset "Optimization" begin
+            sensor = Sensor(20e-3, 20e-3, 10e-3, 32, 32, 16)
+            config = WavePrintConfig(; sensor, wavelength=405e-6 / 1.5, angles=range(0, π, 21)[1:20], target=ring(sensor; r=7e-3, hole=2.5e-3, h=3e-3), n_steps=15)
+            result = optimize(config; verbose=false)
+            @test last(result.loss) < 1e-3 * first(result.loss)
+            @test issorted(result.loss; rev=true)
+            @test metrics(result)["iou"] > 0.99
+            @test all(≥(0), result.patterns)
+            @test result.dose ≈ simulate(config, result.patterns)
+        end
+        @test_throws ArgumentError wave_config(Sensor(1, 2, 1, 10, 20, 10))
+        @test_throws ArgumentError wave_config(Sensor(1, 1, 1, 10, 10, 10); angles=Float64[])
+    end
+
     @testset "Config" begin
         file = joinpath(EXAMPLES, "gear.json")
         config = load_config(file, "n_steps" => 7, "loss.tl" => 0.6, "vial.ior_surrounding" => 1.33)
@@ -179,6 +258,7 @@ random_patterns(config) = rand(Xoshiro(0), Float32, config.projector.resx, confi
         @test config.loss == ThresholdLoss(tl=0.6, tu=0.95)
         @test config.n_steps == 7
         @test isfile(config.target.filename)
+        @test load_config(file, "optimizer" => Dict("type" => "osmo")).optimizer == OSMO()
         @test load_config(joinpath(EXAMPLES, "gear_index_matched.json"), "loss" => Dict("type" => "l2")).loss == L2Loss()
         for change in ("vial.type" => "square", "vial.medium.albedo" => 0.5, "projector.type" => "telecentric", "projector.motion" => "linear",
                        "unknown" => 1, "vial.unknown" => 1, "final_sensor" => 1, "sensor.film.resx" => 100, "sensor.film.surface_aware" => true, 

@@ -10,10 +10,11 @@ This package calculates the patterns for the projector, such that only the objec
 * **Fast**: 5-16 times faster than Dr.TVAM on the same GPU, see [Comparison with Dr.TVAM](comparison.md)
 * **The same config files** as [Dr.TVAM](https://github.com/rgl-epfl/drtvam), and the same output files
 * Refraction, reflection and absorption in **cylindrical vials**, or straight rays with an index matching bath
+* [Wave optics](wave_optics.md) for prints with features of a few µm
 * CUDA and multithreaded CPU
 
 ## Which cases are supported?
-Only the standard case: a collimated projector with one ray through the center of each pixel, and round vials with a resin that does not scatter.
+For rays, only the standard case: a collimated projector with one ray through the center of each pixel, and round vials with a resin that does not scatter.
 
 Use [Dr.TVAM](https://github.com/rgl-epfl/drtvam) for everything else, e.g. scattering resins, square vials, overprinting, other projectors or surface-aware optimization.
 

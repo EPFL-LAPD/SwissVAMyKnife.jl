@@ -23,7 +23,7 @@ Mathematically, we seek to find a set of light patterns $P$ such that the light 
 $$\mathcal{L} = \underbrace{\sum_{v \,\in\,\text{object}} |\text{ReLu}(T_U - I_v)|^K}_\text{force object polymerization}+\underbrace{\sum_{v\,\notin\,\text{object}} |\text{ReLu}(I_v - T_L) |^K}_{\text{keep empty space unpolymerized}}+$$
 $$+\underbrace{\sum_{v \,\in\,\text{object}} |\text{ReLu}(I_v - 1)|^K}_{\text{avoid overpolymerization}} +\underbrace{\sum_{p \,\in\,\text{patterns}} |P_p|^4}_{\text{avoid sparse patterns}}$$
 
-The propagation operator $\mathcal{P}$ describes how the light of the patterns is distributed in the resin. Here it is ray tracing, see [Light in the vial](physics.md).
+The propagation operator $\mathcal{P}$ describes how the light of the patterns is distributed in the resin. Normally it is ray tracing, see [Light in the vial](physics.md). For very small prints it is [wave optics](wave_optics.md).
 
 $$I = \mathcal{P} P$$
 

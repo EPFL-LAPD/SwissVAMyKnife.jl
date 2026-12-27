@@ -63,7 +63,7 @@ function optimize(config::PrintConfig; backend=Array, verbose=true, patterns=not
     isnothing(patterns) || (x = _to_backend(system, max.(view(patterns, part...), 0)))
     target_part = system.backend(target[:, :, slices])
     progress = Progress(config.n_steps; enabled=verbose, desc="Optimizing patterns: ")
-    seconds = @elapsed loss = _optimize!(x, system, target_part, config; progress)
+    seconds = @elapsed loss = _optimize!(x, system, target_part, config, config.optimizer; progress)
 
     # the dose of all slices
     result_patterns = zeros(Float32, config.projector.resx, config.projector.n_patterns, config.projector.resy)
@@ -96,8 +96,8 @@ function _active_region(config, target)
 end
 
 # L-BFGS, see chapter 7.2 of Nocedal and Wright, "Numerical Optimization". The patterns are set to ≥ 0 after each step
-function _optimize!(x, system, target, config; progress)
-    (; loss, optimizer, n_steps) = config
+function _optimize!(x, system::PrintSystem, target, config, optimizer::LBFGS; progress)
+    (; loss, n_steps) = config
     # sizes for `reduction="mean"`
     n_voxels = prod(size(config.sensor))
     n_pixels = config.projector.resx * config.projector.resy * config.projector.n_patterns

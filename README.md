@@ -9,10 +9,11 @@ a projector illuminates a rotating vial with resin, and only the object receives
 * **Fast**: 40 steps for a Benchy with 400³ voxels and 400 patterns take 12-18 s on an RTX 3060
 * **Same config files** and output files as [Dr.TVAM](https://github.com/rgl-epfl/drtvam)
 * Refraction, reflection and absorption in **cylindrical vials**, or straight rays with an index matching bath
+* [Wave optics](https://epfl-lapd.github.io/SwissVAMyKnife.jl/dev/wave_optics) for prints with features of a few µm
 * CUDA and multithreaded CPU, on Windows, Linux and macOS
 
 ## SwissVAMyKnife or Dr.TVAM?
-This package only supports the standard case: a collimated projector, one ray per pixel, and round vials with a resin that does not scatter.
+For ray optics, this package only supports the standard case: a collimated projector, one ray per pixel, and round vials with a resin that does not scatter.
 For everything else use [Dr.TVAM](https://github.com/rgl-epfl/drtvam), e.g. for scattering resins, square vials, overprinting or surface-aware optimization.
 
 For the standard case both agree: the dose differs by less than 0.6 %, and the optimized prints have the same quality. Same settings, same GPU (RTX 3060), 40 steps:
@@ -63,9 +64,10 @@ The [config file](examples/gear.json) contains the vial, the projector, the simu
 More in the [documentation](https://epfl-lapd.github.io/SwissVAMyKnife.jl/dev).
 
 ## Examples
-There are two [Pluto notebooks](examples):
+There are three [Pluto notebooks](examples):
 * [Print a gear](examples/1_gear.jl) with a config file
 * [3D Benchy](examples/2_benchy_index_matching.jl) with and without index matching bath, all settings in Julia
+* [Wave optics](examples/3_wave_optics.jl) for a Benchy of 100 µm, and a comparison with OSMO
 
 Download this repository, and then:
 ```julia
@@ -75,8 +77,10 @@ julia> using Pluto; Pluto.run()
 ```
 
 ## Version 0.3
-Version 0.3 is a complete rewrite, code for 0.2 does not work anymore. Wave optics, diffusion, OSMO, optical scattering tomography and the voxelized example targets were removed. 
-They are still available in version 0.2.4: `Pkg.add(name="SwissVAMyKnife", version="0.2.4")`.
+Version 0.3 is a complete rewrite, code for 0.2 does not work anymore. Wave optics and OSMO are still included with a new interface, and the wave optics gives the same results as before.
+Diffusion and optical scattering tomography were removed.
+
+The old notebooks, including the ones of the [publication](#citation), are in the folder [`legacy`](legacy). They run with version 0.2.3 and the packages of that time.
 
 ## Development
 File an [issue](https://github.com/EPFL-LAPD/SwissVAMyKnife.jl/issues) if you encounter any problems. If you need any help regarding TVAM in general, don't hesitate to contact us!

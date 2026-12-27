@@ -4,9 +4,13 @@ authors = ["roflmaostc <fxw+git@mailbox.org>"]
 version = "0.3.0"
 
 [deps]
+AbstractFFTs = "621f4979-c628-5d54-868e-fcf4e3e8185c"
+Atomix = "a9b6321e-bd34-4604-b9c9-b65b8de01458"
+FFTW = "7a1cc6ca-52ef-59f5-83cd-3a7055c09341"
 FileIO = "5789e2e9-d7fb-5bc7-8068-2c6fae9b9549"
 GeometryBasics = "5c1252a2-5f33-56bf-86c9-59e7332b4326"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+KernelAbstractions = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 MeshIO = "7269a6da-0436-5bbc-96c2-40638cbb6118"
 NPZ = "15e1cf62-19b3-5cfa-8e77-841668bca605"
@@ -22,10 +26,14 @@ CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
 SwissVAMyKnifeCUDAExt = "CUDA"
 
 [compat]
+AbstractFFTs = "1"
+Atomix = "1"
 CUDA = "5, 6"
+FFTW = "1"
 FileIO = "1"
 GeometryBasics = "0.4, 0.5"
 JSON = "0.21, 1"
+KernelAbstractions = "0.9, 0.10"
 LinearAlgebra = "1"
 MeshIO = "0.4, 0.5"
 NPZ = "0.4"

@@ -13,6 +13,7 @@ Target
 ThresholdLoss
 L2Loss
 LBFGS
+OSMO
 ```
 
 ## Optimization
@@ -34,6 +35,12 @@ empty_patterns
 voxelize
 ```
 
+## Wave optics
+```@docs
+WavePrintConfig
+WaveSystem
+```
+
 ## Files
 ```@docs
 save_results
@@ -46,4 +53,5 @@ load_patterns
 SwissVAMyKnife.refract
 SwissVAMyKnife.fresnel_reflection
 SwissVAMyKnife.read_ply
+SwissVAMyKnife.pattern_gradient!
 ```

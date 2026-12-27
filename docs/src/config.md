@@ -96,7 +96,7 @@ The simulated volume, which is centered at the axis. It can be smaller than the 
 | Key | |
 |---|---|
 | `n_steps` | number of steps of the optimizer, by default 40 |
-| `optimizer` | `{"type": "lbfgs"}`, optional with `m` and `search_it`, see [`LBFGS`](@ref) |
+| `optimizer` | `{"type": "lbfgs"}`, optional with `m` and `search_it`, see [`LBFGS`](@ref). `{"type": "osmo"}` for comparisons, see [`OSMO`](@ref) |
 | `time` | duration of the print, by default 1 |
 | `output` | folder for the results |
 

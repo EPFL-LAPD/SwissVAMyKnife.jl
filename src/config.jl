@@ -186,6 +186,14 @@ Base.@kwdef struct LBFGS
 end
 
 """
+    OSMO()
+
+Object-space model optimization, see [Rackson et al. 2021](https://doi.org/10.1016/j.addma.2021.102367). It uses `tl` and `tu` of the [`ThresholdLoss`](@ref), and the maximum of
+the dose is always 1. It is only included for comparisons, [`LBFGS`](@ref) gives better results. JSON: `"type": "osmo"`.
+"""
+struct OSMO end
+
+"""
     PrintConfig(; vial, projector, sensor, target, loss=ThresholdLoss(), optimizer=LBFGS(), n_steps=40, time=1, output=nothing)
 
 All settings of a print, see [`load_config`](@ref) for the same as JSON file. All lengths are in mm.
@@ -193,26 +201,31 @@ All settings of a print, see [`load_config`](@ref) for the same as JSON file. Al
 `target` is a [`Target`](@ref) or an array with the size of the sensor, where values larger than 0 are the object. `n_steps` is the number of steps of
 the optimizer, `time` the duration of the print, and `output` the folder for the results.
 """
-Base.@kwdef struct PrintConfig{V <: Vial, T, L <: Loss}
+Base.@kwdef struct PrintConfig{V <: Vial, T, L <: Loss, O <: Union{LBFGS, OSMO}}
     vial::V
     projector::CollimatedProjector
     sensor::Sensor
     target::T
     loss::L = ThresholdLoss()
-    optimizer::LBFGS = LBFGS()
+    optimizer::O = LBFGS()
     n_steps::Int = 40
     time::Float64 = 1.0
     output::Union{Nothing, String} = nothing
 
-    function PrintConfig(vial::V, projector, sensor, target::T, loss::L, optimizer, n_steps, time, output) where {V, T, L}
-        T <: Union{Target, AbstractArray{<:Any, 3}} || throw(ArgumentError("`target` has to be a `Target` or a 3D array"))
-        target isa AbstractArray && size(target) != size(sensor) && 
-            throw(DimensionMismatch("the target has the size $(size(target)), but the sensor $(size(sensor))"))
+    function PrintConfig(vial::V, projector, sensor, target::T, loss::L, optimizer::O, n_steps, time, output) where {V, T, L, O}
+        _check_target(target, sensor)
         n_steps > 0 && time > 0 || throw(ArgumentError("`n_steps` and `time` have to be positive"))
         sensor.scalez ≤ vial.height || 
             throw(ArgumentError("the sensor is higher (`scalez` = $(sensor.scalez) mm) than the vial (`height` = $(vial.height) mm)"))
-        return new{V, T, L}(vial, projector, sensor, target, loss, optimizer, n_steps, time, output)
+        return new{V, T, L, O}(vial, projector, sensor, target, loss, optimizer, n_steps, time, output)
     end
+end
+
+function _check_target(target, sensor)
+    target isa Union{Target, AbstractArray{<:Any, 3}} || throw(ArgumentError("`target` has to be a `Target` or a 3D array"))
+    target isa AbstractArray && size(target) != size(sensor) && 
+        throw(DimensionMismatch("the target has the size $(size(target)), but the sensor $(size(sensor))"))
+    return nothing
 end
 
 
@@ -290,7 +303,7 @@ function _parse_config(dict, folder)
     loss = _parse(_type(loss_dict, "loss", LOSSES), loss_dict, "loss"; ignore=("type", (loss_dict["type"] == "l2" ? ("M", "weight_sparsity") : ())...))
 
     optimizer_dict = get(dict, "optimizer", Dict("type" => "lbfgs"))
-    optimizer = _parse(_type(optimizer_dict, "optimizer", Dict("lbfgs" => LBFGS)), optimizer_dict, "optimizer"; ignore=("type",))
+    optimizer = _parse(_type(optimizer_dict, "optimizer", Dict("lbfgs" => LBFGS, "osmo" => OSMO)), optimizer_dict, "optimizer"; ignore=("type",))
 
     others = [Symbol(key) => dict[key] for key in ("n_steps", "time", "output") if haskey(dict, key)]
     return PrintConfig(; vial, projector, sensor, target, loss, optimizer, others...)
