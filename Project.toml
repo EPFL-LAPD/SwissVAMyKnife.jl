@@ -21,9 +21,6 @@ CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
 [extensions]
 SwissVAMyKnifeCUDAExt = "CUDA"
 
-[sources]
-RadonKA = {rev = "main", url = "https://github.com/roflmaostc/RadonKA.jl"}
-
 [compat]
 CUDA = "5, 6"
 FileIO = "1"
