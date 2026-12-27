@@ -1,0 +1,49 @@
+{
+    "vial": {
+        "type": "cylindrical",
+        "r_int": 3,
+        "r_ext": 3.6,
+        "ior": 1.58,
+        "medium": {
+            "ior": 1.4849,
+            "extinction": 0.2,
+            "albedo": 0.0
+        }
+    },
+    "projector": {
+        "type": "collimated",
+        "n_patterns": 30,
+        "resx": 64,
+        "resy": 16,
+        "pixel_size": 0.1,
+        "motion": "circular",
+        "distance": 20
+    },
+    "sensor": {
+        "type": "dda",
+        "scalex": 4,
+        "scaley": 4,
+        "scalez": 1.6,
+        "film": {
+            "type": "vfilm",
+            "resx": 40,
+            "resy": 40,
+            "resz": 16
+        }
+    },
+    "target": {
+        "filename": "../../examples/gear.ply",
+        "size": 3.6
+    },
+    "loss": {
+        "type": "threshold",
+        "tl": 0.7,
+        "tu": 0.9
+    },
+    "n_steps": 10,
+    "transmission_only": true,
+    "regular_sampling": true,
+    "spp": 1,
+    "spp_ref": 1,
+    "spp_grad": 1
+}

@@ -1,57 +1,31 @@
 module SwissVAMyKnife
 
-using WaveOpticsPropagation
+using FileIO: load
+using GeometryBasics: coordinates, faces
+import JSON
+using LinearAlgebra: axpy!, dot, rmul!
+import MeshIO
+import NPZ
+import PNGFiles
+using PrecompileTools: @setup_workload, @compile_workload
+using ProgressMeter: Progress, next!, finish!
 using RadonKA
-using DiffImageRotation
-using IndexFunArrays
-using ChainRulesCore
-using Optim
-using Zygote
-using CUDA
-using Plots
-using FFTW
-using HDF5
-using FileIO
-using ImageShow
-using Parameters
-using NNlib
-using NDTools
-using FourierTools
-using Statistics
-using Pkg
-using Pkg.Artifacts
-using JLD2
 
+export Medium, IndexMatchedVial, CylindricalVial, CollimatedProjector, Sensor, Target
+export ThresholdLoss, L2Loss, LBFGS, PrintConfig, load_config
+export PrintSystem, simulate, simulate!, project, project!, empty_patterns
+export voxelize, optimize, metrics, iou, save_results, save_patterns, load_patterns
 
-export PropagationScheme, OptimizationScheme
-
-"""
-    abstract type PropagationScheme end
-
-List of possible schemes:
-* [`ParallelRayOptics`](@ref)
-* [`WaveOptics`](@ref)
-"""
-abstract type PropagationScheme end
-
-"""
-    abstract type OptimizationScheme end
-
-List of possible schemes:
-## [`GradientBased`](@ref)
-Supported for all `<:PropagationScheme`.
-
-## [`OSMO`](@ref)
-Supported only for `ParallelRayOptics`
-"""
-abstract type OptimizationScheme end
-
-
-include("utils.jl")
+include("arrays.jl")
+include("config.jl")
+include("optics.jl")
+include("ply.jl")
+include("target.jl")
+include("system.jl")
 include("loss.jl")
-include("optimization.jl")
-include("wave_optics.jl")
-include("ray_optics.jl")
-include("optical_scattering_tomography.jl")
+include("optimize.jl")
+include("output.jl")
+include("main.jl")
+include("precompile.jl")
 
-end # module SwissVAMyKnife
+end
