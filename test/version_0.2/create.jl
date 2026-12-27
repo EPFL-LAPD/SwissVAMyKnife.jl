@@ -1,7 +1,7 @@
 # Creates the reference results of version 0.2.3 for the tests. Run it in the folder of the package with
 #   julia +1.10.4 --project=legacy test/version_0.2/create.jl
 # Each file contains only the Float32 values, the sizes are written in `test/runtests.jl`
-using SwissVAMyKnife, ChainRulesCore, Random
+using SwissVAMyKnife, Random, Zygote
 using SwissVAMyKnife: AngularSpectrum, fwd_wave
 
 save(name, x) = write(joinpath(@__DIR__, name * ".bin"), collect(Float32, x))
@@ -13,11 +13,11 @@ patterns = rand(Xoshiro(0), Float32, N, N, length(angles))
 volume = rand(Xoshiro(1), Float32, N, N, N)
 propagate = AngularSpectrum(patterns[:, :, 1] .+ 0im, collect(range(-L / 2, L / 2, N)), λ, L; padding=true)
 intensity(x) = abs2.(propagate(x .+ 0im)) ./ length(angles)
-dose, pullback = rrule(fwd_wave, patterns, intensity, angles)
+dose, pullback = Zygote.pullback(x -> fwd_wave(x, intensity, angles), patterns)
 save("wave_patterns", patterns)
 save("wave_volume", volume)
 save("wave_dose", dose)
-save("wave_gradient", unthunk(pullback(volume)[2]))
+save("wave_gradient", pullback(volume)[1])
 
 # OSMO for a ring
 N = 32
